@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maria Britze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=League+Gothic&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet white gallery wall, one living object
+IDEA: early-web ASCII art — a creature made of data
+PICTURE: a 0/1 spider walking on the spot, bottom-left
+COLOUR and TYPE: pure white, black glyphs, one leaf green (#36894f); IBM Plex Mono
+LAYOUT: empty white page, the spider anchored to the bottom-left corner
+*/
+:root{color-scheme:light;--bg:#fff;--ink:#111;--green:#36894f;--blue:#36438f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:'League Gothic',Impact,'Arial Narrow',sans-serif}
+header{position:relative;z-index:2;padding:clamp(24px,4vw,56px) clamp(20px,4vw,56px) 0}
+h1{margin:0;font-weight:400;font-size:clamp(56px,9vw,112px);line-height:.88;letter-spacing:.005em;text-transform:uppercase}
+.aka{margin:4px 0 0;font-size:clamp(22px,2.6vw,30px);line-height:1}
+.menu{display:flex;align-items:flex-start;gap:clamp(20px,4vw,56px);flex-wrap:wrap}
+.stamp{margin:clamp(24px,3vw,36px) 0 0;width:120px;flex:none;transform:rotate(4deg);
+  filter:drop-shadow(1px 2px 2px rgba(0,0,0,.18));transition:transform .3s}
+.stamp:hover{transform:rotate(0) scale(1.04)}
+.stamp .paper{position:relative;background:#fff;width:120px;height:168px;padding:8px;
+  --holes:radial-gradient(circle 4.5px at 50% 50%,#0000 96%,#000) -6px -6px/12px 12px repeat;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,var(--holes);
+  mask:linear-gradient(#000 0 0) content-box,var(--holes)}
+.stamp .in{position:relative;height:100%;padding:0 0 14px}
+.stamp img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.25)}
+.stamp .val{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-between;
+  font:600 9px/1 'IBM Plex Mono',monospace;color:var(--ink);letter-spacing:.02em}
+.stamp .val b{color:var(--green);font-weight:600}
+nav ul{list-style:none;margin:clamp(18px,2.4vw,28px) 0 0;padding:0}
+nav li{font-size:clamp(30px,3.6vw,44px);line-height:1.02;text-transform:uppercase}
+nav a{color:var(--blue);text-decoration:none;display:inline-block;padding:1px 0}
+nav a:hover,nav a:focus-visible{color:var(--ink);outline:none}
+nav a:focus-visible{text-decoration:underline;text-decoration-thickness:3px}
+nav .soon{color:var(--ink);cursor:default}
+nav .soon small{font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:none;vertical-align:middle;margin-left:10px;color:var(--green)}
+#spider{display:block;margin:auto 0 0;padding:24px 0 clamp(4px,2vw,24px) clamp(4px,2vw,28px);box-sizing:content-box;
+  width:min(470px,80vw,90vh);height:auto;cursor:pointer;image-rendering:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Maria Britze</h1>
+  <p class="aka">(aka Mariella Maria Brittel)</p>
+  <div class="menu">
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#exhibitions">Exhibitions</a></li>
+      <li><a href="#works">Works</a></li>
+      <li><span class="soon">18+<small>coming soon</small></span></li>
+      <li><a href="#performances">Performances</a></li>
+      <li><a href="#language-words">Language &amp; Words</a></li>
+      <li><a href="#fonts">Fonts</a></li>
+      <li><a href="#commercial-work">Commercial work</a></li>
+    </ul>
+  </nav>
+  <figure class="stamp">
+    <div class="paper"><div class="in">
+      <img src="assets/stamp.jpg" alt="Portrait of Maria Britze, sepia photograph">
+      <span class="val"><span>MB</span><b>0101</b></span>
+    </div></div>
+  </figure>
+</div>
+</header>
+<canvas id="spider" aria-label="Animated spider made of zeros and ones" role="img"></canvas>
+
+<script>
+{
+const cv = document.getElementById('spider');
+const ctx = cv.getContext('2d');
+
+// grid of character cells
+const CW = 9, CH = 12, COLS = 52, ROWS = 21, OY = 204; // OY crops empty space above the knees
+const W = COLS * CW, H = ROWS * CH;
+const dpr = Math.min(window.devicePixelRatio || 1, 3);
+cv.width = W * dpr; cv.height = H * dpr;
+ctx.scale(dpr, dpr);
+
+const GREEN = '#36894f';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// stable per-cell pseudo random
+const hash = (x, y, s = 0) => {
+  let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+  h = (h ^ (h >>> 13)) * 1274126177 | 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+};
+
+// body (pixel space, facing right)
+const body = [
+  {x: 138, y: 334, rx: 80, ry: 54, part: 'abd'},
+  {x: 240, y: 318, rx: 46, ry: 36, part: 'ceph'},
+  {x: 284, y: 326, rx: 18, ry: 16, part: 'head'}
+];
+
+// legs: hip, resting foot, IK reach factor, phase offset
+// outer legs arch high over the body, inner legs tuck underneath
+const G_NEAR = 448, G_FAR = 426;
+const legs = [
+  {hx: 214, hy: 286, fx: 40,  fy: G_NEAR, k: .72,  off: 0},   // near back
+  {hx: 222, hy: 276, fx: 84,  fy: G_FAR,  k: .74,  off: .5},  // far back
+  {hx: 230, hy: 348, fx: 168, fy: G_NEAR, k: .64, off: .5},  // near mid-back
+  {hx: 256, hy: 348, fx: 306, fy: G_NEAR, k: .64, off: 0},   // near mid-front
+  {hx: 252, hy: 278, fx: 388, fy: G_FAR,  k: .74,  off: 0},   // far front
+  {hx: 262, hy: 288, fx: 428, fy: G_NEAR, k: .72,  off: .5}   // near front
+].map(l => {
+  const d = Math.hypot(l.fx - l.hx, l.fy - l.hy);
+  return {...l, L1: d * l.k, L2: d * l.k, stride: Math.max(12, 26 * d / 250)};
+});
+
+const DUTY = .62, PERIOD = 18; // frames per step cycle
+
+// two-bone IK, knee bends upward
+function knee(hx, hy, fx, fy, L1, L2) {
+  let dx = fx - hx, dy = fy - hy;
+  let d = Math.min(Math.hypot(dx, dy), L1 + L2 - 1);
+  const ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy);
+  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const px = hx + a * ux, py = hy + a * uy;
+  const k1 = {x: px - h * uy, y: py + h * ux}, k2 = {x: px + h * uy, y: py - h * ux};
+  return k1.y < k2.y ? k1 : k2;
+}
+
+function footAt(l, t) {
+  const p = ((t / PERIOD) + l.off) % 1;
+  if (p < DUTY) { // planted, sliding back
+    return {x: l.fx + l.stride - 2 * l.stride * (p / DUTY), y: l.fy, lift: 0};
+  }
+  const q = (p - DUTY) / (1 - DUTY); // swinging forward
+  return {x: l.fx - l.stride + 2 * l.stride * q, y: l.fy - Math.sin(q * Math.PI) * 22, lift: 1};
+}
+
+function frame(t) {
+  const bob = Math.sin(t / PERIOD * Math.PI * 4) * 3;
+  const grid = new Map(); // key -> {kind}
+  const mark = (x, y, kind) => {
+    const c = Math.floor(x / CW), r = Math.floor((y - OY) / CH);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return;
+    const k = r * COLS + c, old = grid.get(k);
+    if (!old || kind === 'joint') grid.set(k, kind);
+  };
+
+  // body fill
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const x = c * CW + CW / 2, y = r * CH + CH / 2 + OY;
+    for (const b of body) {
+      const dx = (x - b.x) / b.rx, dy = (y - b.y - bob) / b.ry;
+      if (dx * dx + dy * dy <= 1) { mark(x, y, b.part); break; }
+    }
+  }
+
+  // segment rasteriser
+  const seg = (ax, ay, bx, by, kind) => {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 3);
+    for (let i = 0; i <= n; i++) mark(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, kind);
+  };
+
+  for (const l of legs) {
+    const f = footAt(l, t), hy = l.hy + bob;
+    const k = knee(l.hx, hy, f.x, f.y, l.L1, l.L2);
+    seg(l.hx, hy, k.x, k.y, 'leg');
+    seg(k.x, k.y, f.x, f.y, 'leg');
+    mark(k.x, k.y, 'joint');
+    mark(f.x, f.y, 'joint');
+  }
+
+  // pedipalps and spinneret
+  const sway = Math.sin(t / 4) * 4;
+  seg(296, 334 + bob, 318 + sway, 362, 'leg');
+  seg(288, 340 + bob, 300 - sway, 370, 'leg');
+  seg(60, 340 + bob, 48, 348 + bob, 'leg');
+
+  // draw
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '600 13px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const slow = t / 9;
+
+  for (const [k, kind] of grid) {
+    const c = k % COLS, r = (k / COLS) | 0;
+    const x = c * CW + CW / 2, y = r * CH + CH / 2;
+    const h1 = hash(c, r), h2 = hash(c, r, 7);
+    const wave = Math.sin(c * .45 + slow) + Math.cos(r * .6 - slow * .7);
+
+    let style = 'plain';
+    if (kind === 'joint') style = h1 < .55 ? 'box' : 'plain';
+    else if (kind === 'abd') {
+      if (h1 < .22 && wave > .4) style = 'box';
+      else if (h1 > .9 && wave > 0) style = 'dot';
+    } else if (kind === 'ceph' || kind === 'head') {
+      if (h1 < .16 && wave > .6) style = 'box';
+    } else if (kind === 'leg' && h1 < .12) style = 'box';
+
+    // flicker each cell at its own rhythm
+    const ch = ((Math.floor(t / (2 + h2 * 7)) + Math.floor(h1 * 10)) % 2) ? '1' : '0';
+
+    if (style === 'dot') {
+      ctx.fillStyle = GREEN;
+      ctx.beginPath(); ctx.arc(x, y, CW * .5, 0, Math.PI * 2); ctx.fill();
+      continue;
+    }
+    if (style === 'box') {
+      ctx.fillStyle = GREEN;
+      ctx.fillRect(c * CW + .5, r * CH + .5, CW - 1, CH - 1);
+    }
+    ctx.fillStyle = '#111';
+    ctx.fillText(ch, x, y + .5);
+    if (ch === '0' && h2 > .55) { // the dotted "◎" zero
+      ctx.beginPath(); ctx.arc(x, y + .5, 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+let t = 0, paused = reduced, timer = null;
+const tick = () => { frame(t++); };
+const play = () => { if (!timer) timer = setInterval(tick, 95); };
+const stop = () => { clearInterval(timer); timer = null; };
+
+cv.addEventListener('click', () => { paused = !paused; paused ? stop() : play(); });
+document.addEventListener('visibilitychange', () => document.hidden ? stop() : (!paused && play()));
+
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  frame(0);
+  if (!paused) play();
+});
+}
+</script>
+</body>
+</html>
