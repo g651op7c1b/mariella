@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhibitions — Maria Britze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=League+Gothic&display=swap" rel="stylesheet">
+<script src="protect.js"></script>
+<style>
+/*
+VOICE: quiet white gallery wall, lots of air
+IDEA: an exhibition catalogue, one show per spread
+PICTURE: one installation view per show, hung on the right
+COLOUR and TYPE: pure white, black titles, deep blue links; League Gothic + IBM Plex Mono
+LAYOUT: compact header and menu, then title left / picture right, generous gaps between shows
+*/
+:root{color-scheme:light;--bg:#fff;--ink:#111;--green:#36894f;--blue:#36438f;--mute:#777}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'League Gothic',Impact,'Arial Narrow',sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover,a:focus-visible{color:var(--ink);outline:none}
+a:focus-visible{text-decoration:underline;text-decoration-thickness:3px}
+
+header{padding:clamp(24px,4vw,48px) clamp(20px,4vw,56px) 0}
+.name{display:inline-block;margin:0;font-weight:400;font-size:clamp(44px,6vw,72px);line-height:.88;text-transform:uppercase;color:var(--ink)}
+.name a{color:inherit}
+nav ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;column-gap:clamp(16px,2.4vw,36px)}
+nav li{font-size:clamp(24px,2.6vw,34px);line-height:1.1;text-transform:uppercase}
+nav [aria-current]{color:var(--ink)}
+nav .soon{color:var(--ink)}
+nav .soon small{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:none;vertical-align:middle;margin-left:6px;color:var(--green)}
+
+main{padding:clamp(48px,8vw,120px) clamp(20px,4vw,56px) clamp(64px,10vw,160px)}
+.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:clamp(24px,4vw,64px);align-items:start;
+  margin-bottom:clamp(96px,16vw,240px);scroll-margin-top:24px}
+.show:last-child{margin-bottom:0}
+.show h2{margin:0;font-weight:400;font-size:clamp(34px,3.6vw,52px);line-height:1;text-transform:uppercase}
+.show .pic{margin:clamp(40px,7vw,110px) 0 0;background:#f3f3f3;aspect-ratio:3/2}
+.show .pic.ok{background:none;aspect-ratio:auto}
+.show img{display:block;width:100%;height:auto}
+.show .pic.none{display:grid;place-items:center;font:600 12px/1.4 'IBM Plex Mono',monospace;color:#aaa}
+
+@media(max-width:700px){
+  .show{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:72px}
+  .show .pic{margin-top:0}
+}
+
+/* protection: no selecting, no dragging, no long-press save, nothing when printed */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+@media print{body{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="name"><a href="index.html">Maria Britze</a></p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="exhibitions.html" aria-current="page">Exhibitions</a></li>
+      <li><a href="archive.html">Archive</a></li>
+      <li><span class="soon">18+<small>coming soon</small></span></li>
+      <li><a href="https://www.instagram.com/mariellabrittel/reels/" target="_blank" rel="noopener">Performances</a></li>
+      <li><a href="index.html#language-words">Language &amp; Words</a></li>
+      <li><a href="index.html#fonts">Fonts</a></li>
+      <li><a href="https://www.linkedin.com/in/mariabritze/" target="_blank" rel="noopener">Commercial work</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="shows"></main>
+
+<script>
+{
+/* ── EXHIBITIONS ──────────────────────────────────────────────────
+   Pictures live in assets/exhibitions/ and are named after "file".
+   The extension is found automatically (.jpg, .jpeg, .png, .webp, upper or lower case).
+   Names must match exactly, including CAPITALS. No slashes in file names.
+   Add a show by adding a line; the order here is the order on the page.
+──────────────────────────────────────────────────────────────────── */
+const shows = [
+  {title: 'Eyes on Guiglia (plein air)',      file: 'EYES-ON-GUIGLIA'},
+  {title: 'Blind Portrait #1 (live)',         file: 'BLIND-PORTRAIT-1-LIVE'},
+  {title: 'The Architecture of Shame/Power',  file: 'ARCHITECTURE-OF-SHAME-POWER'},
+  {title: 'How to Burn Witches',              file: 'LURE-IN-AND-BURN-WITCHES'},
+  {title: 'Levi.sct Blind Portrait #2 (live)', file: 'LEVI-SCT-BLIND-PORTRAIT-2-LIVE'},
+  {title: 'For Fucks Sake',                   file: 'FOR-FUCKS-SAKE'},
+  {title: 'Inner Abstraction',                file: 'INNER-ABSTRACTION'},
+  {title: 'Emotive Calligraphy Project',      file: 'EMOTIVE-CALLIGRAPHY-PROJECT'},
+  {title: 'Figure?',                          file: 'FIGURE'},
+  {title: 'Go Figure!',                       file: 'GO-FIGURE'},
+  {title: 'Color Tramp',                      file: 'COLOR-TRAMP'}
+];
+
+const EXT = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const $shows = document.getElementById('shows');
+$shows.innerHTML = shows.map((s, i) => `
+  <section class="show" id="${slug(s.title)}">
+    <h2>${esc(s.title)}</h2>
+    <figure class="pic" data-i="${i}"></figure>
+  </section>`).join('');
+
+// try each extension until one loads
+for (const fig of $shows.querySelectorAll('.pic')) {
+  const s = shows[+fig.dataset.i];
+  const img = new Image();
+  img.alt = s.title;
+  img.draggable = false;
+  let k = 0;
+  const next = () => {
+    if (k >= EXT.length) { fig.classList.add('none'); fig.textContent = 'image coming soon'; return; }
+    img.src = `assets/exhibitions/${s.file}.${EXT[k++]}`;
+  };
+  img.onload = () => { fig.classList.add('ok'); fig.appendChild(img); };
+  img.onerror = next;
+  next();
+}
+}
+</script>
+</body>
+</html>
