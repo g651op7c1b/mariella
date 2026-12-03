@@ -101,50 +101,27 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 
 <script>
 {
-/* ── ADD YOUR WORKS HERE ──────────────────────────────────────────
-   Pictures live in:  assets/archive/<year>/1.jpg, 2.jpg, 3.jpg …
-   (lowercase .jpg; GitHub cares about upper/lower case)
+/* ── ARCHIVE SETTINGS ─────────────────────────────────────────────
+   Pictures are found automatically. Just drop them into:
+     assets/archive/<year>/1.jpg, 2.jpg, 3.jpg …   (numbered, no gaps, lowercase .jpg)
+   The page shows every numbered picture until the first missing number.
 
-   Quick way: just write how many pictures a year has.
-     2018: 5,        → shows assets/archive/2018/1.jpg … 5.jpg
-
-   Detailed way: a list, when you want titles, other file names or links.
-     2018: [
-       {img: 1, title: "Untitled (Skin)", medium: "Oil on canvas, 80 × 100 cm"},
-       {img: "big-red.png", title: "Big Red"},                 ← file inside assets/archive/2018/
-       {img: 3, title: "Ritual", link: "works/ritual.html"}    ← clicking opens a sub page
-     ],
-
-   0 or [] = empty year, shows "coming soon" frames.
-   Any number of pictures works; the grid reflows to fit.
+   To add a new year, add it to the list below.
 ──────────────────────────────────────────────────────────────────── */
-const works = {
-  2027: 0,
-  2026: 0,
-  2025: 0,
-  2024: 0,
-  2022: 0,
-  2021: 0,
-  2018: 0,
-  2017: 0,
-  2016: 0,
-  2015: 0
+const years = [2027, 2026, 2025, 2024, 2022, 2021, 2018, 2017, 2016, 2015];
+
+/* Optional: titles / captions / links for single pictures.
+   Example:
+     2018: {
+       1: {title: "Untitled (Skin)", medium: "Oil on canvas, 80 × 100 cm"},
+       3: {title: "Ritual", link: "works/ritual.html"}
+     },
+*/
+const captions = {
 };
 
-const years = Object.keys(works).map(Number).sort((a, b) => b - a); // newest first
+const MAX = 80;  // highest picture number checked per year
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// turn a number or a list into one shape: [{src, title, medium, link}]
-function entries(y) {
-  let list = works[y] || [];
-  if (typeof list === 'number') list = Array.from({length: list}, (_, i) => ({img: i + 1}));
-  return list.map(w => {
-    const img = typeof w === 'object' ? w.img : w;
-    const file = typeof img === 'number' ? `${img}.jpg` : String(img ?? '');
-    const src = !file ? '' : file.includes('/') ? file : `assets/archive/${y}/${file}`;
-    return {src, title: w.title || '', medium: w.medium || '', link: w.link || ''};
-  });
-}
 
 const $years = document.getElementById('years');
 const $year = document.getElementById('year');
@@ -153,42 +130,62 @@ const $works = document.getElementById('works');
 
 $years.innerHTML = years.map(y => `<li><a href="#y${y}" data-y="${y}">${y}</a></li>`).join('');
 
-function show(y) {
-  if (!works[y] && works[y] !== 0) y = years[0];
+// load one picture; resolves with the image or null if it doesn't exist
+const probe = src => new Promise(res => {
+  const im = new Image();
+  im.onload = () => res(im);
+  im.onerror = () => res(null);
+  im.src = src;
+});
+
+const found = {};   // year -> [{n, src, w, h}]
+let current = 0;
+
+async function discover(y) {
+  if (found[y]) return found[y];
+  const list = [];
+  for (let start = 1; start <= MAX; start += 8) {     // check 8 at a time
+    const batch = await Promise.all(Array.from({length: 8}, (_, i) => {
+      const n = start + i, src = `assets/archive/${y}/${n}.jpg`;
+      return probe(src).then(im => im && {n, src, w: im.naturalWidth, h: im.naturalHeight});
+    }));
+    const gap = batch.indexOf(null);
+    list.push(...(gap < 0 ? batch : batch.slice(0, gap)));
+    if (current === y) render(y, list, true);
+    if (gap >= 0) break;
+  }
+  return (found[y] = list);
+}
+
+function render(y, list, loading) {
+  $count.textContent = list.length ? `${list.length} work${list.length > 1 ? 's' : ''}` : loading ? 'loading…' : 'works coming soon';
+  if (!list.length) {
+    $works.innerHTML = loading ? '' : `<div class="empty">${[1, 2, 3].map(() => `<div class="slot">0101<br>coming soon</div>`).join('')}</div>`;
+    return;
+  }
+  const caps = captions[y] || {};
+  $works.innerHTML = `<div class="grid">${list.map(p => {
+    const c = caps[p.n] || {}, r = (p.w / p.h || .8).toFixed(4);
+    const pic = `<img src="${esc(p.src)}" alt="${esc(c.title || `${y}, work ${p.n}`)}" draggable="false">`;
+    const frame = c.link ? `<a class="frame" href="${esc(c.link)}" style="aspect-ratio:${r}">${pic}</a>` : `<span class="frame" style="aspect-ratio:${r}">${pic}</span>`;
+    const cap = c.title || c.medium ? `<figcaption>${c.title ? `<div class="t">${esc(c.title)}</div>` : ''}${c.medium ? `<div class="m">${esc(c.medium)}</div>` : ''}</figcaption>` : '';
+    return `<figure class="work" style="flex-grow:${r};flex-basis:calc(var(--row) * ${r})">${frame}${cap}</figure>`;
+  }).join('')}</div>`;
+}
+
+async function show(y) {
+  if (!years.includes(y)) y = years[0];
+  current = y;
   for (const a of $years.querySelectorAll('a')) {
     if (+a.dataset.y === y) {
       a.setAttribute('aria-current', 'true');
       if ($years.scrollWidth > $years.clientWidth) $years.scrollLeft = a.parentElement.offsetLeft - $years.offsetLeft - 8;
-    }
-    else a.removeAttribute('aria-current');
+    } else a.removeAttribute('aria-current');
   }
-  const list = entries(y);
   $year.textContent = y;
-  $count.textContent = list.length ? `${list.length} work${list.length > 1 ? 's' : ''}` : 'works coming soon';
-
-  if (!list.length) {
-    $works.innerHTML = `<div class="empty">${[1, 2, 3].map(() => `<div class="slot">0101<br>coming soon</div>`).join('')}</div>`;
-    return;
-  }
-  $works.innerHTML = `<div class="grid">${list.map((w, i) => {
-    const pic = w.src ? `<img src="${esc(w.src)}" alt="${esc(w.title || `${y}, work ${i + 1}`)}" loading="lazy" draggable="false">` : '';
-    const frame = w.link ? `<a class="frame" href="${esc(w.link)}">${pic}</a>` : `<span class="frame">${pic}</span>`;
-    const cap = w.title || w.medium ? `<figcaption>${w.title ? `<div class="t">${esc(w.title)}</div>` : ''}${w.medium ? `<div class="m">${esc(w.medium)}</div>` : ''}</figcaption>` : '';
-    return `<figure class="work">${frame}${cap}</figure>`;
-  }).join('')}</div>`;
-
-  // each picture keeps its own shape: wide ones get wider tiles, rows fill the width
-  for (const img of $works.querySelectorAll('img')) {
-    const fit = () => {
-      const r = img.naturalWidth / img.naturalHeight || .8;
-      const fig = img.closest('.work');
-      fig.style.flexGrow = r;
-      fig.style.flexBasis = `calc(var(--row) * ${r})`;
-      img.closest('.frame').style.aspectRatio = r;
-    };
-    img.complete && img.naturalWidth ? fit() : img.addEventListener('load', fit);
-    img.addEventListener('error', () => img.closest('.work').classList.add('missing'));
-  }
+  render(y, found[y] || [], !found[y]);
+  const list = await discover(y);
+  if (current === y) render(y, list, false);
 }
 
 const fromHash = () => show(parseInt(location.hash.replace('#y', ''), 10));
