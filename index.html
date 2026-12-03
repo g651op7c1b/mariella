@@ -44,7 +44,12 @@ nav .soon{color:var(--ink);cursor:default}
 nav .soon small{font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:none;vertical-align:middle;margin-left:10px;color:var(--green)}
 #spider{display:block;margin:auto 0 0;padding:24px 0 clamp(4px,2vw,24px) clamp(4px,2vw,28px);box-sizing:content-box;
   width:min(470px,80vw,90vh);height:auto;cursor:pointer;image-rendering:auto}
+/* protection: no selecting, no dragging, no long-press save, nothing when printed */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+@media print{body{display:none}}
 </style>
+<script src="protect.js"></script>
 </head>
 <body>
 <header>
@@ -54,17 +59,17 @@ nav .soon small{font-family:'IBM Plex Mono',monospace;font-size:12px;text-transf
   <nav aria-label="Main">
     <ul>
       <li><a href="#exhibitions">Exhibitions</a></li>
-      <li><a href="#works">Works</a></li>
+      <li><a href="archive.html">Archive</a></li>
       <li><span class="soon">18+<small>coming soon</small></span></li>
-      <li><a href="#performances">Performances</a></li>
+      <li><a href="https://www.instagram.com/mariellabrittel/reels/" target="_blank" rel="noopener">Performances</a></li>
       <li><a href="#language-words">Language &amp; Words</a></li>
       <li><a href="#fonts">Fonts</a></li>
-      <li><a href="#commercial-work">Commercial work</a></li>
+      <li><a href="https://www.linkedin.com/in/mariabritze/" target="_blank" rel="noopener">Commercial work</a></li>
     </ul>
   </nav>
   <figure class="stamp">
     <div class="paper"><div class="in">
-      <img src="assets/stamp.jpg" alt="Portrait of Maria Britze, sepia photograph">
+      <img draggable="false" src="assets/stamp.jpg" alt="Portrait of Maria Britze, sepia photograph">
       <span class="val"><span>MB</span><b>0101</b></span>
     </div></div>
   </figure>
