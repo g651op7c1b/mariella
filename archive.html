@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive — Maria Britze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=League+Gothic&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet white gallery wall, an index card drawer
+IDEA: a filing cabinet of years, one drawer open at a time
+PICTURE: the open year's works, laid out as a grid of frames
+COLOUR and TYPE: pure white, black, deep blue links, leaf green marker; League Gothic + IBM Plex Mono
+LAYOUT: compact header and horizontal menu, years down the left, works on the right
+*/
+:root{color-scheme:light;--bg:#fff;--ink:#111;--green:#36894f;--blue:#36438f;--line:#e4e4e4;--mute:#777}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'League Gothic',Impact,'Arial Narrow',sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover,a:focus-visible{color:var(--ink);outline:none}
+a:focus-visible{text-decoration:underline;text-decoration-thickness:3px}
+
+header{padding:clamp(24px,4vw,48px) clamp(20px,4vw,56px) 0}
+.name{display:inline-block;margin:0;font-weight:400;font-size:clamp(44px,6vw,72px);line-height:.88;text-transform:uppercase;color:var(--ink)}
+.name a{color:inherit}
+nav ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;column-gap:clamp(16px,2.4vw,36px)}
+nav li{font-size:clamp(24px,2.6vw,34px);line-height:1.1;text-transform:uppercase}
+nav [aria-current]{color:var(--ink)}
+nav .soon{color:var(--ink)}
+nav .soon small{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:none;vertical-align:middle;margin-left:6px;color:var(--green)}
+
+main{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:clamp(24px,4vw,64px);
+  padding:clamp(32px,5vw,64px) clamp(20px,4vw,56px) 64px}
+.years{list-style:none;margin:0;padding:0;position:sticky;top:24px;align-self:start}
+.years li{font-size:clamp(34px,3.8vw,48px);line-height:1}
+.years a{display:flex;align-items:center;gap:10px;padding:2px 0}
+.years a::before{content:"";width:12px;height:16px;flex:none;background:transparent}
+.years a[aria-current]{color:var(--ink)}
+.years a[aria-current]::before{background:var(--green)}
+
+.head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.head h2{margin:0;font-weight:400;font-size:clamp(64px,9vw,120px);line-height:.85}
+.count{font:600 13px/1.4 'IBM Plex Mono',monospace;color:var(--mute)}
+
+.grid{--row:clamp(140px,15vw,210px);display:flex;flex-wrap:wrap;gap:clamp(14px,2vw,28px);margin-top:28px}
+.grid::after{content:"";flex:10 1 0}
+.work{margin:0;flex:.8 1 calc(var(--row) * .8);max-width:100%}
+.work .frame{display:block;aspect-ratio:4/5;background:#f3f3f3;overflow:hidden;position:relative}
+.work img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.work a:hover img{transform:scale(1.03)}
+.work figcaption{margin-top:8px}
+.work .t{font-size:24px;line-height:1;text-transform:uppercase;color:var(--ink)}
+.work .m{font:600 12px/1.5 'IBM Plex Mono',monospace;color:var(--mute);margin-top:4px}
+.work.missing .frame::after{content:"image not found";position:absolute;inset:0;display:grid;place-items:center;font:600 11px 'IBM Plex Mono',monospace;color:#aaa}
+@media(max-width:640px){.grid{--row:140px}}
+.work.missing img{visibility:hidden}
+
+.empty{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:clamp(20px,2.4vw,32px)}
+.empty .slot{aspect-ratio:4/5;border:1px dashed #cfcfcf;display:grid;place-items:center;
+  font:600 12px/1.4 'IBM Plex Mono',monospace;color:#aaa;text-align:center;padding:12px}
+
+@media(max-width:640px){
+  main{grid-template-columns:minmax(0,1fr);gap:20px}
+  .years{position:static;display:flex;gap:18px;overflow-x:auto;padding-bottom:8px;border-bottom:1px solid var(--line);scroll-snap-type:x proximity}
+  .years li{flex:none;font-size:32px;scroll-snap-align:start}
+  .years a::before{width:8px;height:12px}
+}
+@media(prefers-reduced-motion:reduce){.work img{transition:none}}
+/* protection: no selecting, no dragging, no long-press save, nothing when printed */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+@media print{body{display:none}}
+</style>
+<script src="protect.js"></script>
+</head>
+<body>
+<header>
+  <p class="name"><a href="index.html">Maria Britze</a></p>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="index.html#exhibitions">Exhibitions</a></li>
+      <li><a href="archive.html" aria-current="page">Archive</a></li>
+      <li><span class="soon">18+<small>coming soon</small></span></li>
+      <li><a href="https://www.instagram.com/mariellabrittel/reels/" target="_blank" rel="noopener">Performances</a></li>
+      <li><a href="index.html#language-words">Language &amp; Words</a></li>
+      <li><a href="index.html#fonts">Fonts</a></li>
+      <li><a href="https://www.linkedin.com/in/mariabritze/" target="_blank" rel="noopener">Commercial work</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <ul class="years" id="years" aria-label="Years"></ul>
+  <section aria-live="polite">
+    <div class="head"><h2 id="year"></h2><span class="count" id="count"></span></div>
+    <div id="works"></div>
+  </section>
+</main>
+
+<script>
+{
+/* ── ADD YOUR WORKS HERE ──────────────────────────────────────────
+   Pictures live in:  assets/archive/<year>/1.jpg, 2.jpg, 3.jpg …
+   (lowercase .jpg; GitHub cares about upper/lower case)
+
+   Quick way: just write how many pictures a year has.
+     2018: 5,        → shows assets/archive/2018/1.jpg … 5.jpg
+
+   Detailed way: a list, when you want titles, other file names or links.
+     2018: [
+       {img: 1, title: "Untitled (Skin)", medium: "Oil on canvas, 80 × 100 cm"},
+       {img: "big-red.png", title: "Big Red"},                 ← file inside assets/archive/2018/
+       {img: 3, title: "Ritual", link: "works/ritual.html"}    ← clicking opens a sub page
+     ],
+
+   0 or [] = empty year, shows "coming soon" frames.
+   Any number of pictures works; the grid reflows to fit.
+──────────────────────────────────────────────────────────────────── */
+const works = {
+  2027: 0,
+  2026: 0,
+  2025: 0,
+  2024: 0,
+  2022: 0,
+  2021: 0,
+  2018: 0,
+  2017: 0,
+  2016: 0,
+  2015: 0
+};
+
+const years = Object.keys(works).map(Number).sort((a, b) => b - a); // newest first
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// turn a number or a list into one shape: [{src, title, medium, link}]
+function entries(y) {
+  let list = works[y] || [];
+  if (typeof list === 'number') list = Array.from({length: list}, (_, i) => ({img: i + 1}));
+  return list.map(w => {
+    const img = typeof w === 'object' ? w.img : w;
+    const file = typeof img === 'number' ? `${img}.jpg` : String(img ?? '');
+    const src = !file ? '' : file.includes('/') ? file : `assets/archive/${y}/${file}`;
+    return {src, title: w.title || '', medium: w.medium || '', link: w.link || ''};
+  });
+}
+
+const $years = document.getElementById('years');
+const $year = document.getElementById('year');
+const $count = document.getElementById('count');
+const $works = document.getElementById('works');
+
+$years.innerHTML = years.map(y => `<li><a href="#y${y}" data-y="${y}">${y}</a></li>`).join('');
+
+function show(y) {
+  if (!works[y] && works[y] !== 0) y = years[0];
+  for (const a of $years.querySelectorAll('a')) {
+    if (+a.dataset.y === y) {
+      a.setAttribute('aria-current', 'true');
+      if ($years.scrollWidth > $years.clientWidth) $years.scrollLeft = a.parentElement.offsetLeft - $years.offsetLeft - 8;
+    }
+    else a.removeAttribute('aria-current');
+  }
+  const list = entries(y);
+  $year.textContent = y;
+  $count.textContent = list.length ? `${list.length} work${list.length > 1 ? 's' : ''}` : 'works coming soon';
+
+  if (!list.length) {
+    $works.innerHTML = `<div class="empty">${[1, 2, 3].map(() => `<div class="slot">0101<br>coming soon</div>`).join('')}</div>`;
+    return;
+  }
+  $works.innerHTML = `<div class="grid">${list.map((w, i) => {
+    const pic = w.src ? `<img src="${esc(w.src)}" alt="${esc(w.title || `${y}, work ${i + 1}`)}" loading="lazy" draggable="false">` : '';
+    const frame = w.link ? `<a class="frame" href="${esc(w.link)}">${pic}</a>` : `<span class="frame">${pic}</span>`;
+    const cap = w.title || w.medium ? `<figcaption>${w.title ? `<div class="t">${esc(w.title)}</div>` : ''}${w.medium ? `<div class="m">${esc(w.medium)}</div>` : ''}</figcaption>` : '';
+    return `<figure class="work">${frame}${cap}</figure>`;
+  }).join('')}</div>`;
+
+  // each picture keeps its own shape: wide ones get wider tiles, rows fill the width
+  for (const img of $works.querySelectorAll('img')) {
+    const fit = () => {
+      const r = img.naturalWidth / img.naturalHeight || .8;
+      const fig = img.closest('.work');
+      fig.style.flexGrow = r;
+      fig.style.flexBasis = `calc(var(--row) * ${r})`;
+      img.closest('.frame').style.aspectRatio = r;
+    };
+    img.complete && img.naturalWidth ? fit() : img.addEventListener('load', fit);
+    img.addEventListener('error', () => img.closest('.work').classList.add('missing'));
+  }
+}
+
+const fromHash = () => show(parseInt(location.hash.replace('#y', ''), 10));
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>
