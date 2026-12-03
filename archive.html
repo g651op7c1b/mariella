@@ -109,6 +109,7 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
    To add a new year, add it to the list below.
 ──────────────────────────────────────────────────────────────────── */
 const years = [2027, 2026, 2025, 2024, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015];
+const START = 2026;  // year the page opens on
 
 /* Optional: titles / captions / links for single pictures.
    Example:
@@ -174,7 +175,7 @@ function render(y, list, loading) {
 }
 
 async function show(y) {
-  if (!years.includes(y)) y = years[0];
+  if (!years.includes(y)) y = years.includes(START) ? START : years[0];
   current = y;
   for (const a of $years.querySelectorAll('a')) {
     if (+a.dataset.y === y) {
