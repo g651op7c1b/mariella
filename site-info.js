@@ -7,9 +7,8 @@ const SITE = {
   name:    'Maria Britze',
   alias:   'Mariella Maria Brittel',
   city:    'Guiglia (MO), Italy',
-  address: '',   // street address, e.g. 'Via Roma 1, 41052 Guiglia (MO), Italy'
-  email:   '',   // e.g. 'hello@mariabritze.com'
-  vat:     ''    // Partita IVA, e.g. 'IT01234567890'
+  email:   'maria@global-readership.com',
+  vat:     '04229050366'   // Partita IVA
 };
 
 /* footer: fills <footer class="site-footer" id="site-footer"></footer> on each page */
