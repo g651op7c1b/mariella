@@ -44,11 +44,12 @@ h1{margin:0;font-weight:400;font-size:clamp(48px,7vw,88px);line-height:.9;text-t
 
 .calls-title{margin:clamp(72px,10vw,140px) 0 0;padding-top:14px;border-top:2px solid var(--ink);
   font-weight:400;font-size:clamp(32px,3.6vw,44px);line-height:1;text-transform:uppercase}
-.call{display:grid;grid-template-columns:minmax(0,min(360px,38%)) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start;
-  margin-top:clamp(32px,5vw,64px);scroll-margin-top:24px}
+.call{margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,min(360px,38%)) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start;
+  scroll-margin-top:24px}
 .poster{margin:0;display:block;background:#f3f3f3;aspect-ratio:1/1.414;border:1px solid var(--line)}
 .poster.ok{background:none;aspect-ratio:auto;border:0}
 .poster img{display:block;width:100%;height:auto}
+.poster:not(.ok):not(.none) img{opacity:0}
 .poster.none{display:grid;place-items:center;text-align:center;padding:16px;font:600 12px/1.4 'IBM Plex Mono',monospace;color:#aaa}
 .status{display:inline-block;margin:0 0 12px;font:600 12px/1 'IBM Plex Mono',monospace;color:var(--green);text-transform:uppercase;letter-spacing:.04em}
 .status.closed{color:var(--mute)}
@@ -85,9 +86,34 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 </header>
 
 <main>
-  <h1>Produzentengalerie</h1>
-  <p class="kicker">Artist-organised exhibitions · open to every artist</p>
+  <h1>Open Call</h1>
+  <p class="kicker">Produzentengalerie · artist-organised exhibitions, open to every artist</p>
 
+  <!-- ── OPEN CALLS ─────────────────────────────────────────────────
+       Newest first. To add a future open call, copy the whole <section class="call"> … </section>
+       block, paste it above this one, and change the texts, the page link and the poster file name.
+       Posters live in assets/open-call/. The file name must match exactly, including CAPITALS and .jpg.
+       For a closed call, change "● Applications open" to "Closed" and add  closed  to the class: class="status closed"
+  ──────────────────────────────────────────────────────────────── -->
+  <section class="call" id="proof-of-human">
+    <a class="poster" href="open-call-proof-of-human.html">
+      <img src="assets/open-call/PROOF-OF-HUMAN.jpg" alt="Poster: Proof of Human, open call" draggable="false"
+           onload="this.parentNode.classList.add('ok')"
+           onerror="this.parentNode.classList.add('none');this.parentNode.textContent='poster coming soon'">
+    </a>
+    <div>
+      <p class="status">● Applications open</p>
+      <h3><a href="open-call-proof-of-human.html">Open Call — Proof of Human</a></h3>
+      <p class="sub">On error, failure and the beauty of imperfection.</p>
+      <ul class="meta">
+        <li><b>Where</b> Bologna, Arte Fiera week</li>
+        <li><b>When</b> 5–7 February 2027</li>
+        <li><b>Deadline</b> 15 January 2027, 23:59 CET</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2 class="calls-title" id="produzentengalerie">About the Produzentengalerie</h2>
   <div class="text">
     <p>A <em>Produzentengalerie</em> (literally a “producers’ gallery”) is a gallery run by the people who make the art. Artists choose the work, hang the show and decide how their art meets the public. No one in between decides who gets to be seen.</p>
 
@@ -97,72 +123,9 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 
     <h2>The first show</h2>
     <p>The series opens with <em>Proof of Human</em>, an international group exhibition on error, failure and the beauty of imperfection. It takes place in Bologna during Arte Fiera week, 5–7 February 2027, when collectors, gallerists, curators and art lovers from all over the world are in town. Showing costs selected artists nothing, and 100% of every sale goes to the artist.</p>
-    <p>Future open calls will be published here.</p>
-  </div>
-
-  <h2 class="calls-title" id="calls">Open calls</h2>
-  <div id="call-list"></div>
+      </div>
 </main>
 
-<script>
-{
-/* ── OPEN CALLS ───────────────────────────────────────────────────
-   Newest first. Add a future open call by copying a block.
-   poster: picture in assets/open-call/, named exactly like this (CAPITALS matter).
-           The extension is found automatically (.jpg, .jpeg, .png, .webp).
-           Until the file is there, a grey "poster coming soon" placeholder shows.
-   page:   the page with the full open call text.
-   open:   true while applications are open, false once the call has closed.
-──────────────────────────────────────────────────────────────────── */
-const calls = [
-  {
-    title:    'Open Call — Proof of Human',
-    sub:      'On error, failure and the beauty of imperfection.',
-    page:     'open-call-proof-of-human.html',
-    poster:   'PROOF-OF-HUMAN',
-    where:    'Bologna, Arte Fiera week',
-    when:     '5–7 February 2027',
-    deadline: '15 January 2027, 23:59 CET',
-    open:     true
-  }
-];
-
-const EXT = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-const $list = document.getElementById('call-list');
-$list.innerHTML = calls.map((c, i) => `
-  <section class="call">
-    <a class="poster" href="${esc(c.page)}" data-i="${i}" aria-label="Poster: ${esc(c.title)}"></a>
-    <div>
-      <p class="status${c.open ? '' : ' closed'}">${c.open ? '● Applications open' : 'Closed'}</p>
-      <h3><a href="${esc(c.page)}">${esc(c.title)}</a></h3>
-      <p class="sub">${esc(c.sub)}</p>
-      <ul class="meta">
-        <li><b>Where</b> ${esc(c.where)}</li>
-        <li><b>When</b> ${esc(c.when)}</li>
-        <li><b>Deadline</b> ${esc(c.deadline)}</li>
-      </ul>
-    </div>
-  </section>`).join('');
-
-// try each extension until one loads
-for (const box of $list.querySelectorAll('.poster')) {
-  const c = calls[+box.dataset.i];
-  const img = new Image();
-  img.alt = 'Poster for ' + c.title;
-  img.draggable = false;
-  let k = 0;
-  const next = () => {
-    if (k >= EXT.length) { box.classList.add('none'); box.textContent = 'poster coming soon'; return; }
-    img.src = `assets/open-call/${c.poster}.${EXT[k++]}`;
-  };
-  img.onload = () => { box.classList.add('ok'); box.appendChild(img); };
-  img.onerror = next;
-  next();
-}
-}
-</script>
 <footer class="site-footer" id="site-footer"></footer>
 <script src="site-info.js"></script>
 </body>
