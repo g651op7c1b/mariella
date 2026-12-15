@@ -37,6 +37,9 @@ main{padding:clamp(48px,8vw,120px) clamp(20px,4vw,56px) clamp(64px,10vw,160px)}
   margin-bottom:clamp(96px,16vw,240px);scroll-margin-top:24px}
 .show:last-child{margin-bottom:0}
 .show h2{margin:0;font-weight:400;font-size:clamp(34px,3.6vw,52px);line-height:1;text-transform:uppercase}
+.show .desc{margin:18px 0 0;max-width:56ch;font:16.5px/1.65 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+.show .desc p{margin:0 0 12px}
+.show .more{display:inline-block;margin-top:4px;font:600 12px/1.5 'IBM Plex Mono',monospace}
 .show .pic{margin:clamp(40px,7vw,110px) 0 0;background:#f3f3f3;aspect-ratio:3/2}
 .show .pic.ok{background:none;aspect-ratio:auto}
 .show img{display:block;width:100%;height:auto}
@@ -77,13 +80,22 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
    The extension is found automatically (.jpg, .jpeg, .png, .webp, upper or lower case).
    Names must match exactly, including CAPITALS. No slashes in file names.
    Add a show by adding a line; the order here is the order on the page.
+   text: optional short description. Separate paragraphs with \n\n.
+   link / linkText: optional link under the text (e.g. an Instagram reel).
 ──────────────────────────────────────────────────────────────────── */
 const shows = [
-  {title: 'Eyes on Guiglia (plein air)',      file: 'EYES-ON-GUIGLIA'},
-  {title: 'Blind Portrait #1 (live)',         file: 'BLIND-PORTRAIT-1-LIVE'},
-  {title: 'The Architecture of Shame/Power',  file: 'ARCHITECTURE-OF-SHAME-POWER'},
-  {title: 'How to Burn Witches',              file: 'LURE-IN-AND-BURN-WITCHES'},
-  {title: 'Levi.sct Blind Portrait #2 (live)', file: 'LEVI-SCT-BLIND-PORTRAIT-2-LIVE'},
+  {title: 'Eyes on Guiglia (plein air)', file: 'EYES-ON-GUIGLIA',
+   text: 'Guiglia is the village where I finally settled, after years of moving from place to place. These drawings are my way of arriving: looking slowly at the same streets, roofs and hills until they stop being scenery and start being home.\n\nIt is also the first body of work I made after the removal of my brain tumour. Small formats, soft pastel on paper, each one framed in a vintage handmade frame from the 1970s. Learning to see again, one quiet view at a time.'},
+  {title: 'Blind Portrait #1 (live)', file: 'BLIND-PORTRAIT-1-LIVE',
+   text: 'Eleven drawings made blind: my eyes stay on the subject, never on the paper. The hand has to trust what the eye is feeling. What comes out is not a likeness but a bond, and trees turn into colourful impressions of an encounter.\n\nThe practice is also a training of brain and hand, learning to work together again. The series was shown in Rome, where I drew guests live at the opening, a quiet, intimate moment between two people in a full room.',
+   link: 'https://www.instagram.com/reel/DZcUjoktmTk/', linkText: 'Watch the reel →'},
+  {title: 'The Architecture of Shame/Power', file: 'ARCHITECTURE-OF-SHAME-POWER',
+   text: 'Chinese ink line drawings of what we would rather not look at: death, war, cruelty, abuse. Caricature and satire as a way to hold the darkest parts of humanity at arm’s length, just long enough to see them clearly.\n\nThe sheets are hung with magnets on steel bars in the shape of a cross. Shame and power, built into one structure, holding each other up.'},
+  {title: 'How to Burn Witches', file: 'LURE-IN-AND-BURN-WITCHES',
+   text: 'Free writing and free sketching, without a plan and without correction. Read together, the fragments start to sound like instructions, a manual nobody meant to write.\n\nThat is what unsettles me: how easily cruelty takes the shape of a procedure, step by step, as if it were common sense.'},
+  {title: 'Levi.sct Blind Portrait #2 (live)', file: 'LEVI-SCT-BLIND-PORTRAIT-2-LIVE',
+   text: 'The second chapter of the blind drawing series, made live at a Levi.sct concert in Bologna. Eyes on the stage, never on the paper: the music, the movement and the crowd all pass through the hand at once.',
+   link: 'https://www.instagram.com/reel/DbYP9ootuXX/', linkText: 'Watch the reel →'},
   {title: 'For Fucks Sake',                   file: 'FOR-FUCKS-SAKE'},
   {title: 'Inner Abstraction',                file: 'INNER-ABSTRACTION'},
   {title: 'Emotive Calligraphy Project',      file: 'EMOTIVE-CALLIGRAPHY-PROJECT'},
@@ -101,7 +113,10 @@ const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 const $shows = document.getElementById('shows');
 $shows.innerHTML = shows.map((s, i) => `
   <section class="show" id="${slug(s.title)}">
-    <h2>${esc(s.title)}</h2>
+    <div>
+      <h2>${esc(s.title)}</h2>
+      ${s.text ? `<div class="desc">${s.text.split(/\n\n/).map(p => `<p>${esc(p)}</p>`).join('')}${s.link ? `<a class="more" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.linkText || 'More →')}</a>` : ''}</div>` : ''}
+    </div>
     <figure class="pic" data-i="${i}"></figure>
   </section>`).join('');
 
